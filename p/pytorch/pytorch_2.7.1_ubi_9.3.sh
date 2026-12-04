@@ -213,7 +213,7 @@ export CFLAGS="${CFLAGS} -fplt"
 export BLAS=OpenBLAS
 export USE_FBGEMM=0
 export USE_SYSTEM_NCCL=1
-export USE_MKLDNN=0
+export USE_MKLDNN=1
 export USE_NNPACK=0
 export USE_QNNPACK=0
 export USE_XNNPACK=0
@@ -289,6 +289,19 @@ echo " Basic Import test for torch"
 cd $SCRIPT_DIR
 
 export LD_LIBRARY_PATH="${OpenBLASInstallPATH}/lib:${LD_LIBRARY_PATH}"
+
+# Make the custom protobuf (and abseil) shared libraries visible to the loader.
+# libtorch links against libprotobuf.so.<soname>, which lives in the install
+# prefix of the protobuf built above, not in a default system library path.
+export LD_LIBRARY_PATH="${LIBPROTO_INSTALL}/lib64:${LIBPROTO_INSTALL}/lib:${LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="${SCRIPT_DIR}/abseil-cpp/abseilcpp/lib:${LD_LIBRARY_PATH}"
+# Also add any other directory that actually holds a libprotobuf shared object
+# (e.g. a build-tree copy), so the import does not depend on the install layout.
+for protobuf_lib_dir in $(find "${SCRIPT_DIR}/protobuf" "${SCRIPT_DIR}/pytorch/build" \
+        -name 'libprotobuf.so*' \( -type f -o -type l \) -printf '%h\n' 2>/dev/null | sort -u); do
+    export LD_LIBRARY_PATH="${protobuf_lib_dir}:${LD_LIBRARY_PATH}"
+done
+echo "LD_LIBRARY_PATH for import test: ${LD_LIBRARY_PATH}"
 
 if ! (python3.12 -c "import torch;"); then
      echo "--------------------$PACKAGE_NAME:Install_success_but_test_fails---------------------"
