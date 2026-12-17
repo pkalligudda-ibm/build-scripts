@@ -98,7 +98,7 @@ jobs:
           path: variable.sh
 
   # ---------------------------------------------------------------------------
-  # prepare_shared_artifacts: Downloads grype, scancode-toolkit, and PowerCore
+  # prepare_shared_artifacts: Downloads PowerCore
   # wheels from COS, and generates powercore-config.env from Secrets Manager.
   # All wheel-build jobs reuse these artifacts instead of repeating the work.
   # ---------------------------------------------------------------------------
@@ -111,24 +111,6 @@ jobs:
 
       - name: Install jq and wget
         run: sudo apt update -y && sudo apt install -y jq wget curl
-
-      - name: Download grype
-        run: |
-          GRYPE_VERSION=$(curl -s --retry 3 -H "Accept: application/vnd.github+json" https://api.github.com/repos/anchore/grype/releases/latest | jq -r '.tag_name // empty')
-          if [[ -z "$GRYPE_VERSION" || "$GRYPE_VERSION" == "null" ]]; then
-            echo "ERROR: Failed to resolve latest grype version from GitHub API" >&2
-            exit 1
-          fi
-          wget --tries=3 "https://github.com/anchore/grype/releases/download/${GRYPE_VERSION}/grype_${GRYPE_VERSION#v}_linux_ppc64le.tar.gz"
-          tar -xzf "grype_${GRYPE_VERSION#v}_linux_ppc64le.tar.gz"
-          mkdir -p scan-tools-bin
-          mv grype scan-tools-bin/grype
-          chmod +x scan-tools-bin/grype
-
-      - name: Download scancode-toolkit
-        run: |
-          chmod +x ./gha-script/v2-script/scanner-scripts/fetch_scancode_toolkit.sh
-          bash ./gha-script/v2-script/scanner-scripts/fetch_scancode_toolkit.sh
 
       - name: Download PowerCore wheels from COS
         env:
@@ -151,14 +133,6 @@ jobs:
             --version            "${{ inputs.powercore_version }}" \
             --image-tag          "${{ inputs.icr_image_tag }}" \
             --build-scripts-path "${{ github.workspace }}"
-
-      - name: Upload scan-tools artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: scan-tools
-          path: |
-            scan-tools-bin/
-            scancode-toolkit-src.tar.gz
 
       - name: Upload powercore-wheels artifact
         uses: actions/upload-artifact@v4
@@ -286,65 +260,6 @@ jobs:
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
 
-      - name: Install system scanner packages
-        run: |
-          sudo apt update -y
-          sudo apt install -y file git jq unzip python3.12 python3.12-venv python3-pip build-essential patch wget tar libffi-dev zlib1g-dev libssl-dev libxml2-dev libxslt1-dev libicu-dev pkg-config
-
-      - name: Download scan-tools artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: scan-tools
-
-      - name: Prepare scan tools
-        run: |
-          chmod +x scan-tools-bin/grype
-          tar -xzf scancode-toolkit-src.tar.gz
-
-      - name: Prepare V2 scan workspace
-        run: |
-          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
-          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
-            "$POWERCORE_RUNTIME" \
-            "$PACKAGE_NAME" \
-            "$GITHUB_WORKSPACE/v2-scan-workspace"
-
-      - name: Run V2 source scans
-        run: |
-          if [ -d "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache/source" ]; then
-            chmod +x ./gha-script/v2-script/scan_source.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_source.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No source directory was preserved by PowerCore; source scans skipped."
-          fi
-
-      - name: Run V2 wheel scans
-        run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
-            chmod +x ./gha-script/v2-script/scan_wheel.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No wheel was preserved by PowerCore; wheel scans skipped."
-          fi
-
-      - name: Remove scanner installation files
-        run: |
-          rm -rf "$GITHUB_WORKSPACE/v2-scan-workspace/scancode-toolkit"
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*.tar.gz
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*checksums.txt
-
-      - name: Archive and upload V2 scan results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-scan-result-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
-          tar -czf "${ARTIFACT_NAME}.tar.gz" v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
-
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
         run: |
@@ -459,65 +374,6 @@ jobs:
           bash ./gha-script/v2-script/verify-wheel.sh \
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
-
-      - name: Install system scanner packages
-        run: |
-          sudo apt update -y
-          sudo apt install -y file git jq unzip python3.12 python3.12-venv python3-pip build-essential patch wget tar libffi-dev zlib1g-dev libssl-dev libxml2-dev libxslt1-dev libicu-dev pkg-config
-
-      - name: Download scan-tools artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: scan-tools
-
-      - name: Prepare scan tools
-        run: |
-          chmod +x scan-tools-bin/grype
-          tar -xzf scancode-toolkit-src.tar.gz
-
-      - name: Prepare V2 scan workspace
-        run: |
-          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
-          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
-            "$POWERCORE_RUNTIME" \
-            "$PACKAGE_NAME" \
-            "$GITHUB_WORKSPACE/v2-scan-workspace"
-
-      - name: Run V2 source scans
-        run: |
-          if [ -d "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache/source" ]; then
-            chmod +x ./gha-script/v2-script/scan_source.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_source.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No source directory was preserved by PowerCore; source scans skipped."
-          fi
-
-      - name: Run V2 wheel scans
-        run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
-            chmod +x ./gha-script/v2-script/scan_wheel.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No wheel was preserved by PowerCore; wheel scans skipped."
-          fi
-
-      - name: Remove scanner installation files
-        run: |
-          rm -rf "$GITHUB_WORKSPACE/v2-scan-workspace/scancode-toolkit"
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*.tar.gz
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*checksums.txt
-
-      - name: Archive and upload V2 scan results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-scan-result-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
-          tar -czf "${ARTIFACT_NAME}.tar.gz" v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
@@ -634,65 +490,6 @@ jobs:
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
 
-      - name: Install system scanner packages
-        run: |
-          sudo apt update -y
-          sudo apt install -y file git jq unzip python3.12 python3.12-venv python3-pip build-essential patch wget tar libffi-dev zlib1g-dev libssl-dev libxml2-dev libxslt1-dev libicu-dev pkg-config
-
-      - name: Download scan-tools artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: scan-tools
-
-      - name: Prepare scan tools
-        run: |
-          chmod +x scan-tools-bin/grype
-          tar -xzf scancode-toolkit-src.tar.gz
-
-      - name: Prepare V2 scan workspace
-        run: |
-          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
-          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
-            "$POWERCORE_RUNTIME" \
-            "$PACKAGE_NAME" \
-            "$GITHUB_WORKSPACE/v2-scan-workspace"
-
-      - name: Run V2 source scans
-        run: |
-          if [ -d "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache/source" ]; then
-            chmod +x ./gha-script/v2-script/scan_source.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_source.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No source directory was preserved by PowerCore; source scans skipped."
-          fi
-
-      - name: Run V2 wheel scans
-        run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
-            chmod +x ./gha-script/v2-script/scan_wheel.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No wheel was preserved by PowerCore; wheel scans skipped."
-          fi
-
-      - name: Remove scanner installation files
-        run: |
-          rm -rf "$GITHUB_WORKSPACE/v2-scan-workspace/scancode-toolkit"
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*.tar.gz
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*checksums.txt
-
-      - name: Archive and upload V2 scan results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-scan-result-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
-          tar -czf "${ARTIFACT_NAME}.tar.gz" v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
-
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
         run: |
@@ -807,65 +604,6 @@ jobs:
           bash ./gha-script/v2-script/verify-wheel.sh \
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
-
-      - name: Install system scanner packages
-        run: |
-          sudo apt update -y
-          sudo apt install -y file git jq unzip python3.12 python3.12-venv python3-pip build-essential patch wget tar libffi-dev zlib1g-dev libssl-dev libxml2-dev libxslt1-dev libicu-dev pkg-config
-
-      - name: Download scan-tools artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: scan-tools
-
-      - name: Prepare scan tools
-        run: |
-          chmod +x scan-tools-bin/grype
-          tar -xzf scancode-toolkit-src.tar.gz
-
-      - name: Prepare V2 scan workspace
-        run: |
-          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
-          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
-            "$POWERCORE_RUNTIME" \
-            "$PACKAGE_NAME" \
-            "$GITHUB_WORKSPACE/v2-scan-workspace"
-
-      - name: Run V2 source scans
-        run: |
-          if [ -d "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache/source" ]; then
-            chmod +x ./gha-script/v2-script/scan_source.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_source.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No source directory was preserved by PowerCore; source scans skipped."
-          fi
-
-      - name: Run V2 wheel scans
-        run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
-            chmod +x ./gha-script/v2-script/scan_wheel.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No wheel was preserved by PowerCore; wheel scans skipped."
-          fi
-
-      - name: Remove scanner installation files
-        run: |
-          rm -rf "$GITHUB_WORKSPACE/v2-scan-workspace/scancode-toolkit"
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*.tar.gz
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*checksums.txt
-
-      - name: Archive and upload V2 scan results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-scan-result-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
-          tar -czf "${ARTIFACT_NAME}.tar.gz" v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
@@ -987,65 +725,6 @@ jobs:
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
 
-      - name: Install system scanner packages
-        run: |
-          sudo apt update -y
-          sudo apt install -y file git jq unzip python3.12 python3.12-venv python3-pip build-essential patch wget tar libffi-dev zlib1g-dev libssl-dev libxml2-dev libxslt1-dev libicu-dev pkg-config
-
-      - name: Download scan-tools artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: scan-tools
-
-      - name: Prepare scan tools
-        run: |
-          chmod +x scan-tools-bin/grype
-          tar -xzf scancode-toolkit-src.tar.gz
-
-      - name: Prepare V2 scan workspace
-        run: |
-          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
-          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
-            "$POWERCORE_RUNTIME" \
-            "$PACKAGE_NAME" \
-            "$GITHUB_WORKSPACE/v2-scan-workspace"
-
-      - name: Run V2 source scans
-        run: |
-          if [ -d "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache/source" ]; then
-            chmod +x ./gha-script/v2-script/scan_source.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_source.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No source directory was preserved by PowerCore; source scans skipped."
-          fi
-
-      - name: Run V2 wheel scans
-        run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
-            chmod +x ./gha-script/v2-script/scan_wheel.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No wheel was preserved by PowerCore; wheel scans skipped."
-          fi
-
-      - name: Remove scanner installation files
-        run: |
-          rm -rf "$GITHUB_WORKSPACE/v2-scan-workspace/scancode-toolkit"
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*.tar.gz
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*checksums.txt
-
-      - name: Archive and upload V2 scan results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-scan-result-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
-          tar -czf "${ARTIFACT_NAME}.tar.gz" v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
-
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
         run: |
@@ -1161,65 +840,6 @@ jobs:
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
 
-      - name: Install system scanner packages
-        run: |
-          sudo apt update -y
-          sudo apt install -y file git jq unzip python3.12 python3.12-venv python3-pip build-essential patch wget tar libffi-dev zlib1g-dev libssl-dev libxml2-dev libxslt1-dev libicu-dev pkg-config
-
-      - name: Download scan-tools artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: scan-tools
-
-      - name: Prepare scan tools
-        run: |
-          chmod +x scan-tools-bin/grype
-          tar -xzf scancode-toolkit-src.tar.gz
-
-      - name: Prepare V2 scan workspace
-        run: |
-          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
-          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
-            "$POWERCORE_RUNTIME" \
-            "$PACKAGE_NAME" \
-            "$GITHUB_WORKSPACE/v2-scan-workspace"
-
-      - name: Run V2 source scans
-        run: |
-          if [ -d "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache/source" ]; then
-            chmod +x ./gha-script/v2-script/scan_source.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_source.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No source directory was preserved by PowerCore; source scans skipped."
-          fi
-
-      - name: Run V2 wheel scans
-        run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
-            chmod +x ./gha-script/v2-script/scan_wheel.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No wheel was preserved by PowerCore; wheel scans skipped."
-          fi
-
-      - name: Remove scanner installation files
-        run: |
-          rm -rf "$GITHUB_WORKSPACE/v2-scan-workspace/scancode-toolkit"
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*.tar.gz
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*checksums.txt
-
-      - name: Archive and upload V2 scan results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-scan-result-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
-          tar -czf "${ARTIFACT_NAME}.tar.gz" v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
-
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
         run: |
@@ -1334,65 +954,6 @@ jobs:
           bash ./gha-script/v2-script/verify-wheel.sh \
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
-
-      - name: Install system scanner packages
-        run: |
-          sudo apt update -y
-          sudo apt install -y file git jq unzip python3.12 python3.12-venv python3-pip build-essential patch wget tar libffi-dev zlib1g-dev libssl-dev libxml2-dev libxslt1-dev libicu-dev pkg-config
-
-      - name: Download scan-tools artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: scan-tools
-
-      - name: Prepare scan tools
-        run: |
-          chmod +x scan-tools-bin/grype
-          tar -xzf scancode-toolkit-src.tar.gz
-
-      - name: Prepare V2 scan workspace
-        run: |
-          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
-          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
-            "$POWERCORE_RUNTIME" \
-            "$PACKAGE_NAME" \
-            "$GITHUB_WORKSPACE/v2-scan-workspace"
-
-      - name: Run V2 source scans
-        run: |
-          if [ -d "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache/source" ]; then
-            chmod +x ./gha-script/v2-script/scan_source.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_source.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No source directory was preserved by PowerCore; source scans skipped."
-          fi
-
-      - name: Run V2 wheel scans
-        run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
-            chmod +x ./gha-script/v2-script/scan_wheel.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No wheel was preserved by PowerCore; wheel scans skipped."
-          fi
-
-      - name: Remove scanner installation files
-        run: |
-          rm -rf "$GITHUB_WORKSPACE/v2-scan-workspace/scancode-toolkit"
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*.tar.gz
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*checksums.txt
-
-      - name: Archive and upload V2 scan results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-scan-result-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
-          tar -czf "${ARTIFACT_NAME}.tar.gz" v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
@@ -1516,65 +1077,6 @@ jobs:
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
 
-      - name: Install system scanner packages
-        run: |
-          sudo apt update -y
-          sudo apt install -y file git jq unzip python3.12 python3.12-venv python3-pip build-essential patch wget tar libffi-dev zlib1g-dev libssl-dev libxml2-dev libxslt1-dev libicu-dev pkg-config
-
-      - name: Download scan-tools artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: scan-tools
-
-      - name: Prepare scan tools
-        run: |
-          chmod +x scan-tools-bin/grype
-          tar -xzf scancode-toolkit-src.tar.gz
-
-      - name: Prepare V2 scan workspace
-        run: |
-          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
-          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
-            "$POWERCORE_RUNTIME" \
-            "$PACKAGE_NAME" \
-            "$GITHUB_WORKSPACE/v2-scan-workspace"
-
-      - name: Run V2 source scans
-        run: |
-          if [ -d "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache/source" ]; then
-            chmod +x ./gha-script/v2-script/scan_source.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_source.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No source directory was preserved by PowerCore; source scans skipped."
-          fi
-
-      - name: Run V2 wheel scans
-        run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
-            chmod +x ./gha-script/v2-script/scan_wheel.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No wheel was preserved by PowerCore; wheel scans skipped."
-          fi
-
-      - name: Remove scanner installation files
-        run: |
-          rm -rf "$GITHUB_WORKSPACE/v2-scan-workspace/scancode-toolkit"
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*.tar.gz
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*checksums.txt
-
-      - name: Archive and upload V2 scan results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-scan-result-${{ env.UBI_VERSION }}-${TECHNOLOGY}"
-          tar -czf "${ARTIFACT_NAME}.tar.gz" v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
-
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
         run: |
@@ -1697,65 +1199,6 @@ jobs:
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
 
-      - name: Install system scanner packages
-        run: |
-          sudo apt update -y
-          sudo apt install -y file git jq unzip python3.12 python3.12-venv python3-pip build-essential patch wget tar libffi-dev zlib1g-dev libssl-dev libxml2-dev libxslt1-dev libicu-dev pkg-config
-
-      - name: Download scan-tools artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: scan-tools
-
-      - name: Prepare scan tools
-        run: |
-          chmod +x scan-tools-bin/grype
-          tar -xzf scancode-toolkit-src.tar.gz
-
-      - name: Prepare V2 scan workspace
-        run: |
-          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
-          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
-            "$POWERCORE_RUNTIME" \
-            "$PACKAGE_NAME" \
-            "$GITHUB_WORKSPACE/v2-scan-workspace"
-
-      - name: Run V2 source scans
-        run: |
-          if [ -d "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache/source" ]; then
-            chmod +x ./gha-script/v2-script/scan_source.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_source.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No source directory was preserved by PowerCore; source scans skipped."
-          fi
-
-      - name: Run V2 wheel scans
-        run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
-            chmod +x ./gha-script/v2-script/scan_wheel.sh
-            GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype" \
-              bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
-          else
-            echo "No wheel was preserved by PowerCore; wheel scans skipped."
-          fi
-
-      - name: Remove scanner installation files
-        run: |
-          rm -rf "$GITHUB_WORKSPACE/v2-scan-workspace/scancode-toolkit"
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*.tar.gz
-          rm -f "$GITHUB_WORKSPACE/v2-scan-workspace/package-cache"/*checksums.txt
-
-      - name: Archive and upload V2 scan results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-scan-result-${{ env.UBI_VERSION }}-${TECHNOLOGY}"
-          tar -czf "${ARTIFACT_NAME}.tar.gz" v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
-
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
         run: |
@@ -1804,7 +1247,7 @@ jobs:
           path: image.tar
 
   # ---------------------------------------------------------------------------
-  # image_scanner: Scans the built Docker image using Trivy, Syft, and Grype.
+  # image_scanner: Scans the built Docker image using Trivy and Syft.
   # ---------------------------------------------------------------------------
   image_scanner:
     needs: [build_docker, prepare_shared_artifacts]
@@ -1822,11 +1265,6 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: docker-image
-
-      - name: Download scan-tools artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: scan-tools
 
       - name: Load Docker Image
         run: |
@@ -1855,18 +1293,6 @@ jobs:
           mkdir -p image_syft
           mv syft_image_sbom_results.json image_syft/
 
-      - name: Run Grype Image Scan
-        run: |
-          set -a
-          source variable.sh
-          set +a
-          chmod +x scan-tools-bin/grype
-          export GRYPE_BIN="$GITHUB_WORKSPACE/scan-tools-bin/grype"
-          chmod +x ./gha-script/scanner-scripts/grype_image_scan.sh
-          bash ./gha-script/scanner-scripts/grype_image_scan.sh
-          mkdir -p image_grype
-          mv grype_image_sbom_results.json grype_image_vulnerabilities_results.json image_grype/
-
       - name: Upload Image Scanner Results to COS
         env:
           GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
@@ -1878,7 +1304,6 @@ jobs:
           set +a
           find image_trivy -mindepth 1 -exec mv -t image {} + 2>/dev/null || true
           find image_syft  -mindepth 1 -exec mv -t image {} + 2>/dev/null || true
-          find image_grype -mindepth 1 -exec mv -t image {} + 2>/dev/null || true
           ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-image-scanner"
           tar -czf "${ARTIFACT_NAME}.tar.gz" image
           chmod +x ./gha-script/v2-script/upload_to_cos.sh
@@ -2004,7 +1429,6 @@ jobs:
           name: |
             powercore-wheels
             powercore-config
-            scan-tools
             build-info
             docker-image
 

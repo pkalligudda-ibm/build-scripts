@@ -27,6 +27,9 @@ echo "REQUEST_DIR=${REQUEST_DIR}"
 while IFS= read -r wheel; do
   [ -z "$wheel" ] && continue
   sudo cp -f "$wheel" "$WORKSPACE_DIR/wheels/$(basename "$wheel")"
+  # Also stage wheel in package-cache/ so syft can scan it directly
+  # for an accurate CycloneDX SBOM (wheel METADATA > source dir heuristics).
+  sudo cp -f "$wheel" "$WORKSPACE_DIR/package-cache/$(basename "$wheel")"
 done < <(sudo find "$REQUEST_DIR" -type f -name '*.whl' 2>/dev/null)
 
 PACKAGE_JSON=$(sudo find "$REQUEST_DIR" -type f -name 'package.json' -print -quit 2>/dev/null)
@@ -39,18 +42,15 @@ while IFS= read -r metadata_file; do
   sudo cp -f "$metadata_file" "$WORKSPACE_DIR/metadata/$(basename "$metadata_file")"
 done < <(sudo find "$REQUEST_DIR" -type f \( -name 'validation_summary.json' -o -name 'artifacts_summary.json' -o -name 'post_process_summary.json' \) 2>/dev/null)
 
-SOURCE_DIR=$(sudo find "$REQUEST_DIR" -type d \( -name src -o -name source -o -name "$PACKAGE_NAME" \) 2>/dev/null | head -1 || true)
-if [ -z "$SOURCE_DIR" ]; then
-  SOURCE_DIR=$(sudo find "$POWERCORE_BUILD_SCRIPTS" -type d -path "*/${PACKAGE_NAME}" 2>/dev/null | head -1 || true)
-  if [ -n "$SOURCE_DIR" ]; then
-    echo "Using package directory for source scan: $SOURCE_DIR"
-  fi
-fi
-if [ -n "$SOURCE_DIR" ]; then
+# Package source lives at $POWERCORE_BUILD_SCRIPTS/<first-letter>/<package_name>/
+FIRST_LETTER=$(echo "${PACKAGE_NAME:0:1}" | tr '[:upper:]' '[:lower:]')
+SOURCE_DIR="${POWERCORE_BUILD_SCRIPTS}/${FIRST_LETTER}/${PACKAGE_NAME}"
+if [ -d "$SOURCE_DIR" ]; then
+  echo "Using package source directory: $SOURCE_DIR"
   mkdir -p "$WORKSPACE_DIR/package-cache/source"
   sudo tar -C "$SOURCE_DIR" -cf - . | tar -C "$WORKSPACE_DIR/package-cache/source" -xf -
 else
-  echo "WARNING: no source directory found in $REQUEST_DIR or $POWERCORE_BUILD_SCRIPTS" >&2
+  echo "WARNING: no source directory found at ${SOURCE_DIR}" >&2
 fi
 printf 'export CLONED_PACKAGE=source\n' > "$WORKSPACE_DIR/package-cache/scanner-env.sh"
 
