@@ -192,7 +192,7 @@ print(f"  COS Artifacts (powercore-builds/{package_name}/{package_version}/)")
 print("-" * 62)
 for (ubi, py), status in job_statuses.items():
     if status == "success":
-        print(f"  {package_name}-{package_version}-v2-scan-result-{ubi}-{py}.tar.gz")
+        print(f"  {package_name}-{package_version}-v2-license-results-{ubi}-{py}.tar.gz")
 print(f"  {package_name}-{package_version}-v2-license-results.tar.gz")
 print(f"  {package_name}-{package_version}-v2-final-summary.tar.gz")
 print(sep)

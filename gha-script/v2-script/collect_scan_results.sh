@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# collect_scan_results.sh — Download per-UBI-version × per-Python-version scan
+# collect_scan_results.sh — Download per-UBI-version × per-Python-version license
 # result tarballs from the powercore-builds COS bucket and extract them into a
 # single merged v2-scan-workspace, with clear log output for each combination.
+# (Licenses are extracted in each build job before cleanup; only the small
+# *_licenses.json files are uploaded, not the full scan workspace.)
 #
 # Usage:
 #   collect_scan_results.sh <package_name> <package_version> <workspace_dir> <run_id>
@@ -10,7 +12,7 @@
 #   GHA_CURRENCY_SERVICE_ID_API_KEY_V2  — IBM Cloud IAM API key
 #
 # For each UBI × Python version combination it tries to download:
-#   powercore-builds/<package_name>/<package_version>/<run_id>/<package_name>-<package_version>-v2-scan-result-<ubi_ver>-<py_ver>.tar.gz
+#   powercore-builds/<package_name>/<package_version>/<run_id>/<package_name>-<package_version>-v2-license-results-<ubi_ver>-<py_ver>.tar.gz
 # and extracts it into <workspace_dir>.
 #
 # The <run_id> argument (GitHub Actions run ID) ensures only tarballs uploaded
@@ -77,7 +79,7 @@ for UBI_VER in ubi9 ubi10; do
     PY_VERS="3.12 3.13 3.14"
   fi
   for PY_VER in ${PY_VERS}; do
-    TARBALL="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-scan-result-${UBI_VER}-${PY_VER}.tar.gz"
+    TARBALL="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${UBI_VER}-${PY_VER}.tar.gz"
     OBJECT_KEY="${PACKAGE_NAME}/${PACKAGE_VERSION}/${RUN_ID}/${TARBALL}"
 
     echo ""
@@ -98,30 +100,18 @@ for UBI_VER in ubi9 ubi10; do
       echo "  Extracted successfully."
 
       echo ""
-      echo "  Wheel scan files:"
+      echo "  License result files:"
       if [[ -n "${NON_PYTHON_TECH}" ]]; then
-        wheel_files=$(find "${WORKSPACE_DIR}/wheel" -maxdepth 1 -type f 2>/dev/null | sort)
+        license_files=$(find "${WORKSPACE_DIR}/wheel" -maxdepth 1 -name '*_licenses.json' 2>/dev/null | sort)
       else
         PY_TAG="cp${PY_VER/./}"
-        wheel_files=$(find "${WORKSPACE_DIR}/wheel" -maxdepth 1 -name "*${PY_TAG}*" 2>/dev/null | sort)
+        license_files=$(find "${WORKSPACE_DIR}/wheel" -maxdepth 1 -name "*${PY_TAG}*_licenses.json" 2>/dev/null | sort)
       fi
-      if [ -n "${wheel_files}" ]; then
+      if [ -n "${license_files}" ]; then
         while IFS= read -r f; do
           SIZE=$(du -sh "$f" | cut -f1)
           printf "    %-8s  %s\n" "${SIZE}" "$(basename "$f")"
-        done <<< "${wheel_files}"
-      else
-        echo "    (none)"
-      fi
-
-      echo ""
-      echo "  Source scan files:"
-      source_files=$(find "${WORKSPACE_DIR}/source" -maxdepth 1 -type f 2>/dev/null | sort)
-      if [ -n "${source_files}" ]; then
-        while IFS= read -r f; do
-          SIZE=$(du -sh "$f" | cut -f1)
-          printf "    %-8s  %s\n" "${SIZE}" "$(basename "$f")"
-        done <<< "${source_files}"
+        done <<< "${license_files}"
       else
         echo "    (none)"
       fi
@@ -139,10 +129,10 @@ done
 
 echo ""
 echo "============================================================"
-echo "  All ScanCode JSON files collected:"
+echo "  All license result files collected:"
 echo "============================================================"
 scancode_files=$(find "${WORKSPACE_DIR}/wheel" -maxdepth 1 \
-  -name '*_output.json' ! -name '*_grype_output.json' 2>/dev/null | sort)
+  -name '*_licenses.json' 2>/dev/null | sort)
 if [ -n "${scancode_files}" ]; then
   while IFS= read -r f; do
     SIZE=$(du -sh "$f" | cut -f1)
@@ -155,6 +145,6 @@ echo "============================================================"
 
 if [ "${found_any}" = "false" ]; then
   echo ""
-  echo "ERROR: No scan result tarballs were found in COS. Cannot proceed." >&2
+  echo "ERROR: No license result tarballs were found in COS. Cannot proceed." >&2
   exit 1
 fi

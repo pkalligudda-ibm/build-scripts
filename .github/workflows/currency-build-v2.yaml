@@ -260,6 +260,42 @@ jobs:
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
 
+      - name: Prepare V2 scan workspace
+        run: |
+          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
+          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
+            "$POWERCORE_RUNTIME" \
+            "$PACKAGE_NAME" \
+            "$GITHUB_WORKSPACE/v2-scan-workspace"
+
+      - name: Run V2 wheel license scan
+        run: |
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+            chmod +x ./gha-script/v2-script/scan_wheel.sh
+            bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
+          else
+            echo "No wheel was preserved by PowerCore; wheel scans skipped."
+          fi
+
+      - name: Extract wheel licenses
+        run: |
+          chmod +x ./gha-script/v2-script/extract_wheel_licenses.sh
+          bash ./gha-script/v2-script/extract_wheel_licenses.sh \
+            "$GITHUB_WORKSPACE/v2-scan-workspace" \
+            "$GITHUB_WORKSPACE"
+
+      - name: Upload V2 license results to COS
+        env:
+          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
+          GHA_RUN_ID: ${{ github.run_id }}
+        run: |
+          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
+          mkdir -p license-staging/v2-scan-workspace/wheel
+          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
+          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
+          chmod +x ./gha-script/v2-script/upload_to_cos.sh
+          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
         run: |
@@ -374,6 +410,42 @@ jobs:
           bash ./gha-script/v2-script/verify-wheel.sh \
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
+
+      - name: Prepare V2 scan workspace
+        run: |
+          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
+          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
+            "$POWERCORE_RUNTIME" \
+            "$PACKAGE_NAME" \
+            "$GITHUB_WORKSPACE/v2-scan-workspace"
+
+      - name: Run V2 wheel license scan
+        run: |
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+            chmod +x ./gha-script/v2-script/scan_wheel.sh
+            bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
+          else
+            echo "No wheel was preserved by PowerCore; wheel scans skipped."
+          fi
+
+      - name: Extract wheel licenses
+        run: |
+          chmod +x ./gha-script/v2-script/extract_wheel_licenses.sh
+          bash ./gha-script/v2-script/extract_wheel_licenses.sh \
+            "$GITHUB_WORKSPACE/v2-scan-workspace" \
+            "$GITHUB_WORKSPACE"
+
+      - name: Upload V2 license results to COS
+        env:
+          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
+          GHA_RUN_ID: ${{ github.run_id }}
+        run: |
+          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
+          mkdir -p license-staging/v2-scan-workspace/wheel
+          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
+          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
+          chmod +x ./gha-script/v2-script/upload_to_cos.sh
+          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
@@ -490,6 +562,42 @@ jobs:
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
 
+      - name: Prepare V2 scan workspace
+        run: |
+          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
+          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
+            "$POWERCORE_RUNTIME" \
+            "$PACKAGE_NAME" \
+            "$GITHUB_WORKSPACE/v2-scan-workspace"
+
+      - name: Run V2 wheel license scan
+        run: |
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+            chmod +x ./gha-script/v2-script/scan_wheel.sh
+            bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
+          else
+            echo "No wheel was preserved by PowerCore; wheel scans skipped."
+          fi
+
+      - name: Extract wheel licenses
+        run: |
+          chmod +x ./gha-script/v2-script/extract_wheel_licenses.sh
+          bash ./gha-script/v2-script/extract_wheel_licenses.sh \
+            "$GITHUB_WORKSPACE/v2-scan-workspace" \
+            "$GITHUB_WORKSPACE"
+
+      - name: Upload V2 license results to COS
+        env:
+          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
+          GHA_RUN_ID: ${{ github.run_id }}
+        run: |
+          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
+          mkdir -p license-staging/v2-scan-workspace/wheel
+          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
+          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
+          chmod +x ./gha-script/v2-script/upload_to_cos.sh
+          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
         run: |
@@ -604,6 +712,42 @@ jobs:
           bash ./gha-script/v2-script/verify-wheel.sh \
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
+
+      - name: Prepare V2 scan workspace
+        run: |
+          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
+          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
+            "$POWERCORE_RUNTIME" \
+            "$PACKAGE_NAME" \
+            "$GITHUB_WORKSPACE/v2-scan-workspace"
+
+      - name: Run V2 wheel license scan
+        run: |
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+            chmod +x ./gha-script/v2-script/scan_wheel.sh
+            bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
+          else
+            echo "No wheel was preserved by PowerCore; wheel scans skipped."
+          fi
+
+      - name: Extract wheel licenses
+        run: |
+          chmod +x ./gha-script/v2-script/extract_wheel_licenses.sh
+          bash ./gha-script/v2-script/extract_wheel_licenses.sh \
+            "$GITHUB_WORKSPACE/v2-scan-workspace" \
+            "$GITHUB_WORKSPACE"
+
+      - name: Upload V2 license results to COS
+        env:
+          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
+          GHA_RUN_ID: ${{ github.run_id }}
+        run: |
+          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
+          mkdir -p license-staging/v2-scan-workspace/wheel
+          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
+          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
+          chmod +x ./gha-script/v2-script/upload_to_cos.sh
+          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
@@ -725,6 +869,42 @@ jobs:
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
 
+      - name: Prepare V2 scan workspace
+        run: |
+          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
+          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
+            "$POWERCORE_RUNTIME" \
+            "$PACKAGE_NAME" \
+            "$GITHUB_WORKSPACE/v2-scan-workspace"
+
+      - name: Run V2 wheel license scan
+        run: |
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+            chmod +x ./gha-script/v2-script/scan_wheel.sh
+            bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
+          else
+            echo "No wheel was preserved by PowerCore; wheel scans skipped."
+          fi
+
+      - name: Extract wheel licenses
+        run: |
+          chmod +x ./gha-script/v2-script/extract_wheel_licenses.sh
+          bash ./gha-script/v2-script/extract_wheel_licenses.sh \
+            "$GITHUB_WORKSPACE/v2-scan-workspace" \
+            "$GITHUB_WORKSPACE"
+
+      - name: Upload V2 license results to COS
+        env:
+          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
+          GHA_RUN_ID: ${{ github.run_id }}
+        run: |
+          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
+          mkdir -p license-staging/v2-scan-workspace/wheel
+          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
+          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
+          chmod +x ./gha-script/v2-script/upload_to_cos.sh
+          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
         run: |
@@ -840,6 +1020,42 @@ jobs:
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
 
+      - name: Prepare V2 scan workspace
+        run: |
+          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
+          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
+            "$POWERCORE_RUNTIME" \
+            "$PACKAGE_NAME" \
+            "$GITHUB_WORKSPACE/v2-scan-workspace"
+
+      - name: Run V2 wheel license scan
+        run: |
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+            chmod +x ./gha-script/v2-script/scan_wheel.sh
+            bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
+          else
+            echo "No wheel was preserved by PowerCore; wheel scans skipped."
+          fi
+
+      - name: Extract wheel licenses
+        run: |
+          chmod +x ./gha-script/v2-script/extract_wheel_licenses.sh
+          bash ./gha-script/v2-script/extract_wheel_licenses.sh \
+            "$GITHUB_WORKSPACE/v2-scan-workspace" \
+            "$GITHUB_WORKSPACE"
+
+      - name: Upload V2 license results to COS
+        env:
+          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
+          GHA_RUN_ID: ${{ github.run_id }}
+        run: |
+          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
+          mkdir -p license-staging/v2-scan-workspace/wheel
+          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
+          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
+          chmod +x ./gha-script/v2-script/upload_to_cos.sh
+          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
         run: |
@@ -954,6 +1170,42 @@ jobs:
           bash ./gha-script/v2-script/verify-wheel.sh \
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
+
+      - name: Prepare V2 scan workspace
+        run: |
+          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
+          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
+            "$POWERCORE_RUNTIME" \
+            "$PACKAGE_NAME" \
+            "$GITHUB_WORKSPACE/v2-scan-workspace"
+
+      - name: Run V2 wheel license scan
+        run: |
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+            chmod +x ./gha-script/v2-script/scan_wheel.sh
+            bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
+          else
+            echo "No wheel was preserved by PowerCore; wheel scans skipped."
+          fi
+
+      - name: Extract wheel licenses
+        run: |
+          chmod +x ./gha-script/v2-script/extract_wheel_licenses.sh
+          bash ./gha-script/v2-script/extract_wheel_licenses.sh \
+            "$GITHUB_WORKSPACE/v2-scan-workspace" \
+            "$GITHUB_WORKSPACE"
+
+      - name: Upload V2 license results to COS
+        env:
+          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
+          GHA_RUN_ID: ${{ github.run_id }}
+        run: |
+          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
+          mkdir -p license-staging/v2-scan-workspace/wheel
+          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
+          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
+          chmod +x ./gha-script/v2-script/upload_to_cos.sh
+          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
@@ -1077,6 +1329,42 @@ jobs:
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
 
+      - name: Prepare V2 scan workspace
+        run: |
+          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
+          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
+            "$POWERCORE_RUNTIME" \
+            "$PACKAGE_NAME" \
+            "$GITHUB_WORKSPACE/v2-scan-workspace"
+
+      - name: Run V2 wheel license scan
+        run: |
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+            chmod +x ./gha-script/v2-script/scan_wheel.sh
+            bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
+          else
+            echo "No wheel was preserved by PowerCore; wheel scans skipped."
+          fi
+
+      - name: Extract wheel licenses
+        run: |
+          chmod +x ./gha-script/v2-script/extract_wheel_licenses.sh
+          bash ./gha-script/v2-script/extract_wheel_licenses.sh \
+            "$GITHUB_WORKSPACE/v2-scan-workspace" \
+            "$GITHUB_WORKSPACE"
+
+      - name: Upload V2 license results to COS
+        env:
+          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
+          GHA_RUN_ID: ${{ github.run_id }}
+        run: |
+          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${TECHNOLOGY}"
+          mkdir -p license-staging/v2-scan-workspace/wheel
+          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
+          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
+          chmod +x ./gha-script/v2-script/upload_to_cos.sh
+          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
         run: |
@@ -1199,6 +1487,42 @@ jobs:
             "$POWERCORE_RUNTIME" \
             "$PACKAGE_NAME"
 
+      - name: Prepare V2 scan workspace
+        run: |
+          chmod +x ./gha-script/v2-script/prepare_scan_workspace.sh
+          bash ./gha-script/v2-script/prepare_scan_workspace.sh \
+            "$POWERCORE_RUNTIME" \
+            "$PACKAGE_NAME" \
+            "$GITHUB_WORKSPACE/v2-scan-workspace"
+
+      - name: Run V2 wheel license scan
+        run: |
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+            chmod +x ./gha-script/v2-script/scan_wheel.sh
+            bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
+          else
+            echo "No wheel was preserved by PowerCore; wheel scans skipped."
+          fi
+
+      - name: Extract wheel licenses
+        run: |
+          chmod +x ./gha-script/v2-script/extract_wheel_licenses.sh
+          bash ./gha-script/v2-script/extract_wheel_licenses.sh \
+            "$GITHUB_WORKSPACE/v2-scan-workspace" \
+            "$GITHUB_WORKSPACE"
+
+      - name: Upload V2 license results to COS
+        env:
+          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
+          GHA_RUN_ID: ${{ github.run_id }}
+        run: |
+          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${TECHNOLOGY}"
+          mkdir -p license-staging/v2-scan-workspace/wheel
+          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
+          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
+          chmod +x ./gha-script/v2-script/upload_to_cos.sh
+          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
         run: |
@@ -1310,9 +1634,9 @@ jobs:
           bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
 
   # ---------------------------------------------------------------------------
-  # v2_license_extraction: Runs after all wheel builds; collects scan result
-  # tarballs from COS (one per UBI×Python combo), extracts licenses, uploads
-  # the combined license results tarball back to COS.
+  # v2_license_extraction: Runs after all wheel builds; collects per-job license
+  # result tarballs from COS (one per UBI×Python combo; licenses are extracted in
+  # each build job before cleanup) and uploads the combined tarball back to COS.
   # ---------------------------------------------------------------------------
   v2_license_extraction:
     needs:
@@ -1352,13 +1676,6 @@ jobs:
             "${{ fromJson(inputs.package_json).package_version }}" \
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "${{ github.run_id }}"
-
-      - name: Extract wheel licenses
-        run: |
-          chmod +x ./gha-script/v2-script/extract_wheel_licenses.sh
-          bash ./gha-script/v2-script/extract_wheel_licenses.sh \
-            "$GITHUB_WORKSPACE/v2-scan-workspace" \
-            "$GITHUB_WORKSPACE"
 
       - name: Write per-job build statuses for downstream summary
         env:
