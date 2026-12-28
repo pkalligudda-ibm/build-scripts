@@ -24,22 +24,16 @@ rm -rf "$WORKSPACE_DIR"
 mkdir -p "$WORKSPACE_DIR/package-cache" "$WORKSPACE_DIR/wheels" "$WORKSPACE_DIR/image" "$WORKSPACE_DIR/metadata" "$WORKSPACE_DIR/source"
 echo "REQUEST_DIR=${REQUEST_DIR}"
 
+echo "--- Searching for wheels ---"
 while IFS= read -r wheel; do
   [ -z "$wheel" ] && continue
+  echo "Staging wheel: $wheel"
   sudo cp -f "$wheel" "$WORKSPACE_DIR/wheels/$(basename "$wheel")"
-  # Also stage wheel in package-cache/ so syft can scan it directly
-  # for an accurate CycloneDX SBOM (wheel METADATA > source dir heuristics).
   sudo cp -f "$wheel" "$WORKSPACE_DIR/package-cache/$(basename "$wheel")"
-done < <(sudo find "$REQUEST_DIR" -type f -name '*.whl' 2>/dev/null)
+done < <(sudo find "$REQUEST_DIR" "$RUNTIME" /home/powercore /tmp /output -type f -name '*.whl' 2>/dev/null | sort -u)
 
-# If no wheels were in REQUEST_DIR, search full RUNTIME
-if ! find "$WORKSPACE_DIR/wheels" -maxdepth 1 -name '*.whl' -print -quit 2>/dev/null | grep -q .; then
-  while IFS= read -r wheel; do
-    [ -z "$wheel" ] && continue
-    sudo cp -f "$wheel" "$WORKSPACE_DIR/wheels/$(basename "$wheel")"
-    sudo cp -f "$wheel" "$WORKSPACE_DIR/package-cache/$(basename "$wheel")"
-  done < <(sudo find "$RUNTIME" -type f -name '*.whl' 2>/dev/null)
-fi
+wheel_count=$(find "$WORKSPACE_DIR/wheels" -maxdepth 1 -name '*.whl' 2>/dev/null | wc -l)
+echo "Total wheels staged: ${wheel_count}"
 
 PACKAGE_JSON=$(sudo find "$REQUEST_DIR" -type f -name 'package.json' -print -quit 2>/dev/null)
 if [ -n "$PACKAGE_JSON" ]; then

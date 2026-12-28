@@ -270,7 +270,7 @@ jobs:
 
       - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace" -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
             bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
           else
@@ -416,7 +416,7 @@ jobs:
 
       - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace" -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
             bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
           else
@@ -562,7 +562,7 @@ jobs:
 
       - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace" -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
             bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
           else
@@ -708,7 +708,7 @@ jobs:
 
       - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace" -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
             bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
           else
@@ -859,7 +859,7 @@ jobs:
 
       - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace" -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
             bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
           else
@@ -1005,7 +1005,7 @@ jobs:
 
       - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace" -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
             bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
           else
@@ -1151,7 +1151,7 @@ jobs:
 
       - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace" -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
             bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
           else
@@ -1304,7 +1304,7 @@ jobs:
 
       - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace" -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
             bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
           else
@@ -1457,7 +1457,7 @@ jobs:
 
       - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
-          if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
+          if find "$GITHUB_WORKSPACE/v2-scan-workspace" -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
             bash ./gha-script/v2-script/scan_wheel.sh "$GITHUB_WORKSPACE/v2-scan-workspace" "$GITHUB_WORKSPACE"
           else
