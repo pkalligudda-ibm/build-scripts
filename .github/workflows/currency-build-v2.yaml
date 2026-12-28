@@ -284,11 +284,11 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results artifact
+      - name: Upload V2 scan workspace artifact
         uses: actions/upload-artifact@v4
         with:
-          name: v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
-          path: v2-scan-workspace/wheel/*_licenses.json
+          name: v2-scan-workspace-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
+          path: v2-scan-workspace/
           if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
@@ -430,11 +430,11 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results artifact
+      - name: Upload V2 scan workspace artifact
         uses: actions/upload-artifact@v4
         with:
-          name: v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
-          path: v2-scan-workspace/wheel/*_licenses.json
+          name: v2-scan-workspace-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
+          path: v2-scan-workspace/
           if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
@@ -576,11 +576,11 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results artifact
+      - name: Upload V2 scan workspace artifact
         uses: actions/upload-artifact@v4
         with:
-          name: v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
-          path: v2-scan-workspace/wheel/*_licenses.json
+          name: v2-scan-workspace-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
+          path: v2-scan-workspace/
           if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
@@ -722,11 +722,11 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results artifact
+      - name: Upload V2 scan workspace artifact
         uses: actions/upload-artifact@v4
         with:
-          name: v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
-          path: v2-scan-workspace/wheel/*_licenses.json
+          name: v2-scan-workspace-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
+          path: v2-scan-workspace/
           if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
@@ -873,11 +873,11 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results artifact
+      - name: Upload V2 scan workspace artifact
         uses: actions/upload-artifact@v4
         with:
-          name: v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
-          path: v2-scan-workspace/wheel/*_licenses.json
+          name: v2-scan-workspace-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
+          path: v2-scan-workspace/
           if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
@@ -1019,11 +1019,11 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results artifact
+      - name: Upload V2 scan workspace artifact
         uses: actions/upload-artifact@v4
         with:
-          name: v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
-          path: v2-scan-workspace/wheel/*_licenses.json
+          name: v2-scan-workspace-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
+          path: v2-scan-workspace/
           if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
@@ -1165,11 +1165,11 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results artifact
+      - name: Upload V2 scan workspace artifact
         uses: actions/upload-artifact@v4
         with:
-          name: v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
-          path: v2-scan-workspace/wheel/*_licenses.json
+          name: v2-scan-workspace-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
+          path: v2-scan-workspace/
           if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
@@ -1318,11 +1318,11 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results artifact
+      - name: Upload V2 scan workspace artifact
         uses: actions/upload-artifact@v4
         with:
-          name: v2-license-results-${{ env.UBI_VERSION }}-${{ fromJson(inputs.package_json).technology }}
-          path: v2-scan-workspace/wheel/*_licenses.json
+          name: v2-scan-workspace-${{ env.UBI_VERSION }}-${{ fromJson(inputs.package_json).technology }}
+          path: v2-scan-workspace/
           if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
@@ -1471,11 +1471,11 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results artifact
+      - name: Upload V2 scan workspace artifact
         uses: actions/upload-artifact@v4
         with:
-          name: v2-license-results-${{ env.UBI_VERSION }}-${{ fromJson(inputs.package_json).technology }}
-          path: v2-scan-workspace/wheel/*_licenses.json
+          name: v2-scan-workspace-${{ env.UBI_VERSION }}-${{ fromJson(inputs.package_json).technology }}
+          path: v2-scan-workspace/
           if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
@@ -1633,12 +1633,12 @@ jobs:
         with:
           name: build-info
 
-      - name: Download V2 license results artifacts
+      - name: Download V2 scan workspace artifacts
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          pattern: v2-license-results-*
-          path: v2-scan-workspace/wheel
+          pattern: v2-scan-workspace-*
+          path: v2-scan-workspace
           merge-multiple: true
 
       - name: Download image scanner results artifact
@@ -1705,17 +1705,10 @@ jobs:
             done
           fi
 
-          # Upload image scanner results if any exist
-          if [ -d "$GITHUB_WORKSPACE/v2-scan-workspace/image" ] && [ "$(ls -A "$GITHUB_WORKSPACE/v2-scan-workspace/image" 2>/dev/null)" ]; then
-            ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-image-scanner"
-            tar -czf "${ARTIFACT_NAME}.tar.gz" -C "$GITHUB_WORKSPACE/v2-scan-workspace" image
-            bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
-          fi
-
-          # Directly upload final_summary.json to COS (not tarred)
-          if [ -f "$GITHUB_WORKSPACE/v2-scan-workspace/final_summary.json" ]; then
-            bash ./gha-script/v2-script/upload_to_cos.sh "$GITHUB_WORKSPACE/v2-scan-workspace/final_summary.json"
-          fi
+          # Package all scan workspace results into the final summary tarball and upload to COS
+          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-final-summary"
+          tar -czf "${ARTIFACT_NAME}.tar.gz" -C "$GITHUB_WORKSPACE" v2-scan-workspace
+          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
 
   # ---------------------------------------------------------------------------
   # cleanup_artifacts: Always runs at the end to delete shared GHA artifacts.
@@ -1746,6 +1739,6 @@ jobs:
             powercore-config
             build-info
             docker-image
-            v2-license-results-*
+            v2-scan-workspace-*
             image-scanner-results
           failOnError: false

@@ -12,27 +12,30 @@ cd "$ROOT"
 mkdir -p wheel
 
 echo "============================================================"
-echo "  V2 Wheel License Extraction"
+echo "  V2 Wheel License Extraction (ScanCode)"
 echo "  Workspace : ${ROOT}"
 echo "============================================================"
 
 shopt -s nullglob
 files=(wheel/*_output.json)
 
-if [ "${#files[@]}" -eq 0 ]; then
+valid_files=()
+for f in "${files[@]}"; do
+  if [[ "$f" != *_grype_output.json && "$f" != *_syft_output.json && "$f" != *_licenses.json ]]; then
+    valid_files+=("$f")
+  fi
+done
+
+if [ "${#valid_files[@]}" -eq 0 ]; then
   echo "  No ScanCode wheel JSON files found; skipping license extraction."
   echo "============================================================"
   exit 0
 fi
 
-echo "  ScanCode JSON files found: ${#files[@]}"
+echo "  ScanCode JSON files found: ${#valid_files[@]}"
 echo ""
 
-for json_file in "${files[@]}"; do
-  if [[ "$json_file" == *_grype_output.json || "$json_file" == *_syft_output.json ]]; then
-    continue
-  fi
-
+for json_file in "${valid_files[@]}"; do
   echo "--- $(basename "$json_file") ---"
 
   licenses=$(python3 "$REPO_ROOT/gha-script/v2-script/licenses_extract_script.py" "$json_file")

@@ -24,18 +24,6 @@ def extract_licenses(scancode_output: dict) -> str:
     """
     Parse a ScanCode JSON output dict and return a comma-separated string
     of sorted SPDX license identifiers.
-
-    Args:
-        scancode_output: Parsed JSON from ScanCode --json-pp output.
-
-    Returns:
-        str: Comma-separated SPDX licenses, e.g. "Apache-2.0, MIT, BSD-3-Clause"
-
-    Raises:
-        TypeError:    If scancode_output is not a dict.
-        ValueError:   If the expected 'license_detections' key is missing entirely,
-                      or if a detection entry has an unexpected type.
-        RuntimeError: If an unexpected error occurs during processing.
     """
     if not isinstance(scancode_output, dict):
         raise TypeError(
@@ -48,9 +36,7 @@ def extract_licenses(scancode_output: dict) -> str:
         def collect_detections(value: object) -> list:
             if isinstance(value, dict):
                 detections = value.get("license_detections", [])
-                if not isinstance(detections, list):
-                    raise ValueError("'license_detections' must be a list.")
-                result = list(detections)
+                result = list(detections) if isinstance(detections, list) else []
                 for nested in value.values():
                     result.extend(collect_detections(nested))
                 return result
@@ -63,34 +49,16 @@ def extract_licenses(scancode_output: dict) -> str:
 
         for detection in collect_detections(scancode_output):
             if not isinstance(detection, dict):
-                raise ValueError(
-                    f"Each license detection must be a dict, got {type(detection).__name__}."
-                )
+                continue
 
             expression = detection.get("license_expression_spdx")
-            if expression is None:
-                continue
+            if expression and isinstance(expression, str) and expression.strip():
+                split_lics = re.sub(r"[()]", "", expression).split(" AND ")
+                for lic in split_lics:
+                    lic = lic.strip()
+                    if lic and "LicenseRef-scancode" not in lic:
+                        licenses.add(lic)
 
-            if not isinstance(expression, str):
-                raise ValueError(
-                    f"'license_expression_spdx' must be a string, got {type(expression).__name__}."
-                )
-
-            if not expression.strip():
-                continue
-
-            split_lics = re.sub(r"[()]", "", expression).split(" AND ")
-
-            for lic in split_lics:
-                lic = lic.strip()
-                if not lic:
-                    continue
-
-                if "LicenseRef-scancode" not in lic:
-                    licenses.add(lic)
-
-    except (TypeError, ValueError):
-        raise
     except Exception as exc:
         raise RuntimeError(
             f"Unexpected error while processing license detections: {exc}"

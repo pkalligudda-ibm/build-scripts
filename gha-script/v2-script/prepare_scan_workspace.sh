@@ -21,7 +21,7 @@ if [ -z "$REQUEST_DIR" ]; then
 fi
 
 rm -rf "$WORKSPACE_DIR"
-mkdir -p "$WORKSPACE_DIR/package-cache" "$WORKSPACE_DIR/wheels" "$WORKSPACE_DIR/image" "$WORKSPACE_DIR/metadata"
+mkdir -p "$WORKSPACE_DIR/package-cache" "$WORKSPACE_DIR/wheels" "$WORKSPACE_DIR/image" "$WORKSPACE_DIR/metadata" "$WORKSPACE_DIR/source"
 echo "REQUEST_DIR=${REQUEST_DIR}"
 
 while IFS= read -r wheel; do
@@ -41,6 +41,11 @@ while IFS= read -r metadata_file; do
   [ -z "$metadata_file" ] && continue
   sudo cp -f "$metadata_file" "$WORKSPACE_DIR/metadata/$(basename "$metadata_file")"
 done < <(sudo find "$REQUEST_DIR" -type f \( -name 'validation_summary.json' -o -name 'artifacts_summary.json' -o -name 'post_process_summary.json' \) 2>/dev/null)
+
+while IFS= read -r source_scan_file; do
+  [ -z "$source_scan_file" ] && continue
+  sudo cp -f "$source_scan_file" "$WORKSPACE_DIR/source/$(basename "$source_scan_file")"
+done < <(sudo find "$REQUEST_DIR" -type f \( -name '*.source*.json' -o -name "*_${PACKAGE_NAME}_*.json" -o -name "${PACKAGE_NAME}_*.json" \) 2>/dev/null)
 
 # Package source lives at $POWERCORE_BUILD_SCRIPTS/<first-letter>/<package_name>/
 FIRST_LETTER=$(echo "${PACKAGE_NAME:0:1}" | tr '[:upper:]' '[:lower:]')

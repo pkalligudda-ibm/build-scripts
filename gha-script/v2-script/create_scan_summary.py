@@ -193,7 +193,5 @@ print("-" * 62)
 if summary["results"]["wheel_licenses"]:
     for lf in summary["results"]["wheel_licenses"]:
         print(f"  {Path(lf).name}")
-if summary["scan_types"]["image"]:
-    print(f"  {package_name}-{package_version}-image-scanner.tar.gz")
-print(f"  final_summary.json")
+print(f"  {package_name}-{package_version}-v2-final-summary.tar.gz")
 print(sep)
