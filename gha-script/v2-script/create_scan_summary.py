@@ -98,6 +98,9 @@ for path in sorted(root.rglob("*")):
     elif relative_path.startswith("metadata/"):
         summary["results"]["metadata"].append(relative_path)
 
+summary["scan_types"]["source"] = bool(summary["results"]["source_scans"]) or root.joinpath("source").is_dir()
+summary["scan_types"]["wheel"] = bool(summary["results"]["wheel_scans"]) or bool(summary["results"]["wheel_licenses"]) or bool(summary["results"]["wheels"]) or root.joinpath("wheel").is_dir()
+
 (root / "final_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 # ── Human-readable output ─────────────────────────────────────────────────────

@@ -11,9 +11,13 @@ ROOT="${1:?scan workspace required}"
 REPO_ROOT="${2:?repository root required}"
 cd "$ROOT"
 
-WHEEL=$(find wheels -maxdepth 1 -type f -name '*.whl' -print -quit)
+WHEEL=$(find wheels -maxdepth 1 -type f -name '*.whl' -print -quit 2>/dev/null || true)
 if [ -z "$WHEEL" ]; then
-  echo "ERROR: no V2 wheel found" >&2
+  WHEEL=$(find . -maxdepth 2 -type f -name '*.whl' -print -quit 2>/dev/null || true)
+fi
+
+if [ -z "$WHEEL" ]; then
+  echo "ERROR: no V2 wheel found in $ROOT" >&2
   exit 1
 fi
 cp -f "$WHEEL" ./
@@ -92,3 +96,6 @@ fi
 mkdir -p wheel
 find . -maxdepth 1 -type f -name '*_output.json' -exec mv -f {} wheel/ \;
 cp -f "$WHEEL" wheel/
+
+sudo chown -R "$(id -u):$(id -g)" "$ROOT" 2>/dev/null || true
+sudo chmod -R u+rwX,go+rX "$ROOT" 2>/dev/null || true

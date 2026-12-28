@@ -32,6 +32,15 @@ while IFS= read -r wheel; do
   sudo cp -f "$wheel" "$WORKSPACE_DIR/package-cache/$(basename "$wheel")"
 done < <(sudo find "$REQUEST_DIR" -type f -name '*.whl' 2>/dev/null)
 
+# If no wheels were in REQUEST_DIR, search full RUNTIME
+if ! find "$WORKSPACE_DIR/wheels" -maxdepth 1 -name '*.whl' -print -quit 2>/dev/null | grep -q .; then
+  while IFS= read -r wheel; do
+    [ -z "$wheel" ] && continue
+    sudo cp -f "$wheel" "$WORKSPACE_DIR/wheels/$(basename "$wheel")"
+    sudo cp -f "$wheel" "$WORKSPACE_DIR/package-cache/$(basename "$wheel")"
+  done < <(sudo find "$RUNTIME" -type f -name '*.whl' 2>/dev/null)
+fi
+
 PACKAGE_JSON=$(sudo find "$REQUEST_DIR" -type f -name 'package.json' -print -quit 2>/dev/null)
 if [ -n "$PACKAGE_JSON" ]; then
   sudo cp -f "$PACKAGE_JSON" "$WORKSPACE_DIR/metadata/package.json"
@@ -76,3 +85,6 @@ printf 'PACKAGE_NAME=%s\n' "$PACKAGE_NAME" >> "$WORKSPACE_DIR/metadata/request.e
 printf 'SOURCE_PRESENT=%s\n' "$(test -d "$WORKSPACE_DIR/package-cache/source" && echo true || echo false)" >> "$WORKSPACE_DIR/metadata/request.env"
 printf 'WHEEL_PRESENT=%s\n' "$(find "$WORKSPACE_DIR/wheels" -name '*.whl' -print -quit | grep -q . && echo true || echo false)" >> "$WORKSPACE_DIR/metadata/request.env"
 printf 'IMAGE_PRESENT=%s\n' "$(test -f "$WORKSPACE_DIR/image/image.tar" && echo true || echo false)" >> "$WORKSPACE_DIR/metadata/request.env"
+
+sudo chown -R "$(id -u):$(id -g)" "$WORKSPACE_DIR" 2>/dev/null || true
+sudo chmod -R u+rwX,go+rX "$WORKSPACE_DIR" 2>/dev/null || true

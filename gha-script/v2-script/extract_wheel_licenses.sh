@@ -68,3 +68,6 @@ for f in wheel/*_licenses.json; do
   printf "    %-8s  %s\n" "${SIZE}" "$(basename "$f")"
 done
 echo "============================================================"
+
+sudo chown -R "$(id -u):$(id -g)" "$ROOT" 2>/dev/null || true
+sudo chmod -R u+rwX,go+rX "$ROOT" 2>/dev/null || true
