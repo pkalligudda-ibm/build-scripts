@@ -53,6 +53,13 @@ STATUS=$(sudo -u powercore awk -F',' -v pkg="$PKG_NORM" '
 echo "Build status for '${PACKAGE_NAME}': ${STATUS:-not found}"
 if [ "$STATUS" = "success" ]; then
   echo "Wheel build verified for '${PACKAGE_NAME}'."
+  WHEEL_PATHS=$(sudo -u powercore find "$REQUEST_DIR" -type f -name '*.whl' 2>/dev/null | sort || true)
+  if [ -n "$WHEEL_PATHS" ]; then
+    echo "Wheel location:"
+    echo "$WHEEL_PATHS" | sed 's/^/  /'
+  else
+    echo "WARNING: No .whl file found under $REQUEST_DIR."
+  fi
 else
   echo "ERROR: '${PACKAGE_NAME}' did not build successfully (status=${STATUS:-not found})." >&2
   echo "All package results:"
