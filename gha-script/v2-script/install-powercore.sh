@@ -98,3 +98,6 @@ if [ -n "${_senv}" ]; then
 else
   echo "  systemd.env not present yet — may be written by deploy-workflow.sh"
 fi
+
+echo "--- Cleaning up downloaded PowerCore wheels directory ---"
+rm -rf powercore-wheels/ 2>/dev/null || true
