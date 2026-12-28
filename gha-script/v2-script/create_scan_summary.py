@@ -190,9 +190,10 @@ print()
 print(sep)
 print(f"  COS Artifacts (powercore-builds/{package_name}/{package_version}/)")
 print("-" * 62)
-for (ubi, py), status in job_statuses.items():
-    if status == "success":
-        print(f"  {package_name}-{package_version}-v2-license-results-{ubi}-{py}.tar.gz")
-print(f"  {package_name}-{package_version}-v2-license-results.tar.gz")
-print(f"  {package_name}-{package_version}-v2-final-summary.tar.gz")
+if summary["results"]["wheel_licenses"]:
+    for lf in summary["results"]["wheel_licenses"]:
+        print(f"  {Path(lf).name}")
+if summary["scan_types"]["image"]:
+    print(f"  {package_name}-{package_version}-image-scanner.tar.gz")
+print(f"  final_summary.json")
 print(sep)

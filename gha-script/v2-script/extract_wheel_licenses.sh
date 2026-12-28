@@ -29,7 +29,7 @@ echo "  ScanCode JSON files found: ${#files[@]}"
 echo ""
 
 for json_file in "${files[@]}"; do
-  if [[ "$json_file" == *_grype_output.json ]]; then
+  if [[ "$json_file" == *_grype_output.json || "$json_file" == *_syft_output.json ]]; then
     continue
   fi
 
@@ -38,9 +38,9 @@ for json_file in "${files[@]}"; do
   licenses=$(python3 "$REPO_ROOT/gha-script/v2-script/licenses_extract_script.py" "$json_file")
 
   if [ -n "$licenses" ]; then
-    echo "$licenses"
+    echo "  Licenses: $licenses"
   else
-    echo "(no licenses detected)"
+    echo "  Licenses: (no licenses detected)"
   fi
 
   # Write _licenses.json alongside the source JSON

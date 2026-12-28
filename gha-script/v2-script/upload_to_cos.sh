@@ -23,7 +23,7 @@ FILE="${1:?file argument required}"
 : "${PACKAGE_VERSION:?PACKAGE_VERSION is required}"
 : "${GHA_RUN_ID:?GHA_RUN_ID is required}"
 
-BUCKET="powercore-builds"
+BUCKET="${BUCKET:-powercore-builds}"
 BUCKET_URL="https://s3.us.cloud-object-storage.appdomain.cloud/${BUCKET}"
 OBJECT_KEY="${PACKAGE_NAME}/${PACKAGE_VERSION}/${GHA_RUN_ID}/$(basename "${FILE}")"
 
@@ -50,10 +50,16 @@ if [[ -z "${token}" ]]; then
 fi
 echo "OK: IAM token obtained"
 
-echo "--- Uploading ${FILE} ---"
+CONTENT_TYPE="application/octet-stream"
+case "${FILE}" in
+  *.json) CONTENT_TYPE="application/json" ;;
+  *.tar.gz|*.tgz|*.gz) CONTENT_TYPE="application/gzip" ;;
+esac
+
+echo "--- Uploading ${FILE} (${CONTENT_TYPE}) ---"
 response=$(curl -sS -X PUT \
   -H "Authorization: bearer ${token}" \
-  -H "Content-Type: application/gzip" \
+  -H "Content-Type: ${CONTENT_TYPE}" \
   -T "${FILE}" \
   "${BUCKET_URL}/${OBJECT_KEY}")
 

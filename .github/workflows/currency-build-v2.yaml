@@ -268,7 +268,7 @@ jobs:
             "$PACKAGE_NAME" \
             "$GITHUB_WORKSPACE/v2-scan-workspace"
 
-      - name: Run V2 wheel license scan
+      - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
           if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
@@ -284,17 +284,12 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
-          mkdir -p license-staging/v2-scan-workspace/wheel
-          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
-          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+      - name: Upload V2 license results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
+          path: v2-scan-workspace/wheel/*_licenses.json
+          if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
@@ -419,7 +414,7 @@ jobs:
             "$PACKAGE_NAME" \
             "$GITHUB_WORKSPACE/v2-scan-workspace"
 
-      - name: Run V2 wheel license scan
+      - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
           if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
@@ -435,17 +430,12 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
-          mkdir -p license-staging/v2-scan-workspace/wheel
-          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
-          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+      - name: Upload V2 license results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
+          path: v2-scan-workspace/wheel/*_licenses.json
+          if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
@@ -570,7 +560,7 @@ jobs:
             "$PACKAGE_NAME" \
             "$GITHUB_WORKSPACE/v2-scan-workspace"
 
-      - name: Run V2 wheel license scan
+      - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
           if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
@@ -586,17 +576,12 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
-          mkdir -p license-staging/v2-scan-workspace/wheel
-          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
-          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+      - name: Upload V2 license results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
+          path: v2-scan-workspace/wheel/*_licenses.json
+          if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
@@ -721,7 +706,7 @@ jobs:
             "$PACKAGE_NAME" \
             "$GITHUB_WORKSPACE/v2-scan-workspace"
 
-      - name: Run V2 wheel license scan
+      - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
           if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
@@ -737,17 +722,12 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
-          mkdir -p license-staging/v2-scan-workspace/wheel
-          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
-          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+      - name: Upload V2 license results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
+          path: v2-scan-workspace/wheel/*_licenses.json
+          if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
@@ -877,7 +857,7 @@ jobs:
             "$PACKAGE_NAME" \
             "$GITHUB_WORKSPACE/v2-scan-workspace"
 
-      - name: Run V2 wheel license scan
+      - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
           if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
@@ -893,17 +873,12 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
-          mkdir -p license-staging/v2-scan-workspace/wheel
-          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
-          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+      - name: Upload V2 license results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
+          path: v2-scan-workspace/wheel/*_licenses.json
+          if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
@@ -1028,7 +1003,7 @@ jobs:
             "$PACKAGE_NAME" \
             "$GITHUB_WORKSPACE/v2-scan-workspace"
 
-      - name: Run V2 wheel license scan
+      - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
           if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
@@ -1044,17 +1019,12 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
-          mkdir -p license-staging/v2-scan-workspace/wheel
-          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
-          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+      - name: Upload V2 license results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
+          path: v2-scan-workspace/wheel/*_licenses.json
+          if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
@@ -1179,7 +1149,7 @@ jobs:
             "$PACKAGE_NAME" \
             "$GITHUB_WORKSPACE/v2-scan-workspace"
 
-      - name: Run V2 wheel license scan
+      - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
           if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
@@ -1195,17 +1165,12 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}"
-          mkdir -p license-staging/v2-scan-workspace/wheel
-          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
-          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+      - name: Upload V2 license results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-license-results-${{ env.UBI_VERSION }}-${{ env.PYTHON_VERSION }}
+          path: v2-scan-workspace/wheel/*_licenses.json
+          if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
@@ -1337,7 +1302,7 @@ jobs:
             "$PACKAGE_NAME" \
             "$GITHUB_WORKSPACE/v2-scan-workspace"
 
-      - name: Run V2 wheel license scan
+      - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
           if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
@@ -1353,17 +1318,12 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${TECHNOLOGY}"
-          mkdir -p license-staging/v2-scan-workspace/wheel
-          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
-          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+      - name: Upload V2 license results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-license-results-${{ env.UBI_VERSION }}-${{ fromJson(inputs.package_json).technology }}
+          path: v2-scan-workspace/wheel/*_licenses.json
+          if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
@@ -1495,7 +1455,7 @@ jobs:
             "$PACKAGE_NAME" \
             "$GITHUB_WORKSPACE/v2-scan-workspace"
 
-      - name: Run V2 wheel license scan
+      - name: Run V2 wheel scans (ScanCode, Grype, Syft)
         run: |
           if find "$GITHUB_WORKSPACE/v2-scan-workspace/wheels" -maxdepth 1 -name '*.whl' -print -quit | grep -q .; then
             chmod +x ./gha-script/v2-script/scan_wheel.sh
@@ -1511,17 +1471,12 @@ jobs:
             "$GITHUB_WORKSPACE/v2-scan-workspace" \
             "$GITHUB_WORKSPACE"
 
-      - name: Upload V2 license results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results-${{ env.UBI_VERSION }}-${TECHNOLOGY}"
-          mkdir -p license-staging/v2-scan-workspace/wheel
-          cp -f v2-scan-workspace/wheel/*_licenses.json license-staging/v2-scan-workspace/wheel/ 2>/dev/null || true
-          tar -czf "${ARTIFACT_NAME}.tar.gz" -C license-staging v2-scan-workspace
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+      - name: Upload V2 license results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-license-results-${{ env.UBI_VERSION }}-${{ fromJson(inputs.package_json).technology }}
+          path: v2-scan-workspace/wheel/*_licenses.json
+          if-no-files-found: ignore
 
       - name: Cleanup — teardown PowerCore and remove downloaded files
         if: always()
@@ -1617,29 +1572,26 @@ jobs:
           mkdir -p image_syft
           mv syft_image_sbom_results.json image_syft/
 
-      - name: Upload Image Scanner Results to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
+      - name: Prepare Image Scanner Results
         run: |
           mkdir -p image
-          set -a
-          source variable.sh
-          set +a
           find image_trivy -mindepth 1 -exec mv -t image {} + 2>/dev/null || true
           find image_syft  -mindepth 1 -exec mv -t image {} + 2>/dev/null || true
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-image-scanner"
-          tar -czf "${ARTIFACT_NAME}.tar.gz" image
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+
+      - name: Upload Image Scanner Results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-scanner-results
+          path: image/
+          if-no-files-found: ignore
 
   # ---------------------------------------------------------------------------
-  # v2_license_extraction: Runs after all wheel builds; collects per-job license
-  # result tarballs from COS (one per UBI×Python combo; licenses are extracted in
-  # each build job before cleanup) and uploads the combined tarball back to COS.
+  # v2_final_summary: Collects scan results from GHA artifacts, generates the
+  # final markdown/JSON summary, and directly uploads final artifacts to COS.
   # ---------------------------------------------------------------------------
-  v2_license_extraction:
+  v2_final_summary:
     needs:
+      - build_info
       - wheel_build_ubi9_py311
       - wheel_build_ubi9_py312
       - wheel_build_ubi9_py313
@@ -1649,8 +1601,10 @@ jobs:
       - wheel_build_ubi10_py314
       - build_package_ubi9
       - build_package_ubi10
+      - image_scanner
     if: |
       always() &&
+      needs.build_info.result == 'success' &&
       (needs.wheel_build_ubi9_py311.result == 'success' ||
        needs.wheel_build_ubi9_py312.result == 'success' ||
        needs.wheel_build_ubi9_py313.result == 'success' ||
@@ -1659,25 +1613,43 @@ jobs:
        needs.wheel_build_ubi10_py313.result == 'success' ||
        needs.wheel_build_ubi10_py314.result == 'success' ||
        needs.build_package_ubi9.result == 'success' ||
-       needs.build_package_ubi10.result == 'success')
+       needs.build_package_ubi10.result == 'success' ||
+       needs.wheel_build_ubi9_py311.result == 'failure' ||
+       needs.wheel_build_ubi9_py312.result == 'failure' ||
+       needs.wheel_build_ubi9_py313.result == 'failure' ||
+       needs.wheel_build_ubi9_py314.result == 'failure' ||
+       needs.wheel_build_ubi10_py312.result == 'failure' ||
+       needs.wheel_build_ubi10_py313.result == 'failure' ||
+       needs.wheel_build_ubi10_py314.result == 'failure' ||
+       needs.build_package_ubi9.result == 'failure' ||
+       needs.build_package_ubi10.result == 'failure')
     runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le-p10' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Collect scan results from COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          TECHNOLOGY: ${{ fromJson(inputs.package_json).technology }}
-        run: |
-          chmod +x ./gha-script/v2-script/collect_scan_results.sh
-          bash ./gha-script/v2-script/collect_scan_results.sh \
-            "${{ fromJson(inputs.package_json).package_name }}" \
-            "${{ fromJson(inputs.package_json).package_version }}" \
-            "$GITHUB_WORKSPACE/v2-scan-workspace" \
-            "${{ github.run_id }}"
+      - name: Download build-info artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: build-info
 
-      - name: Write per-job build statuses for downstream summary
+      - name: Download V2 license results artifacts
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: v2-license-results-*
+          path: v2-scan-workspace/wheel
+          merge-multiple: true
+
+      - name: Download image scanner results artifact
+        if: ${{ inputs.build_docker == 'true' }}
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: image-scanner-results
+          path: v2-scan-workspace/image
+
+      - name: Write per-job build statuses for summary
         env:
           STATUS_UBI9_PY311: ${{ needs.wheel_build_ubi9_py311.result }}
           STATUS_UBI9_PY312: ${{ needs.wheel_build_ubi9_py312.result }}
@@ -1703,30 +1675,55 @@ jobs:
             "NON_PYTHON_TECHNOLOGY=${NON_PYTHON_TECHNOLOGY}" \
             > build-status.env
 
-      - name: Upload build-status artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-status
-          path: build-status.env
+      - name: Create and print final V2 scan summary
+        env:
+          PACKAGE_NAME: ${{ fromJson(inputs.package_json).package_name }}
+          PACKAGE_VERSION: ${{ fromJson(inputs.package_json).package_version }}
+        run: |
+          set -a; source build-status.env; set +a
+          python3 ./gha-script/v2-script/create_scan_summary.py \
+            "$GITHUB_WORKSPACE/v2-scan-workspace" \
+            "$PACKAGE_NAME" \
+            "$PACKAGE_VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Archive and upload license results to COS
+      - name: Upload results to COS
         env:
           GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
           GHA_RUN_ID: ${{ github.run_id }}
           PACKAGE_NAME: ${{ fromJson(inputs.package_json).package_name }}
           PACKAGE_VERSION: ${{ fromJson(inputs.package_json).package_version }}
         run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results"
-          tar -czf "${ARTIFACT_NAME}.tar.gz" v2-scan-workspace/wheel
           chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+
+          # Directly upload individual _licenses.json files to COS (not tarred)
+          if [ -d "$GITHUB_WORKSPACE/v2-scan-workspace/wheel" ]; then
+            shopt -s nullglob
+            for lic_file in "$GITHUB_WORKSPACE"/v2-scan-workspace/wheel/*_licenses.json; do
+              [ -f "$lic_file" ] || continue
+              echo "Uploading license JSON: $lic_file"
+              bash ./gha-script/v2-script/upload_to_cos.sh "$lic_file"
+            done
+          fi
+
+          # Upload image scanner results if any exist
+          if [ -d "$GITHUB_WORKSPACE/v2-scan-workspace/image" ] && [ "$(ls -A "$GITHUB_WORKSPACE/v2-scan-workspace/image" 2>/dev/null)" ]; then
+            ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-image-scanner"
+            tar -czf "${ARTIFACT_NAME}.tar.gz" -C "$GITHUB_WORKSPACE/v2-scan-workspace" image
+            bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
+          fi
+
+          # Directly upload final_summary.json to COS (not tarred)
+          if [ -f "$GITHUB_WORKSPACE/v2-scan-workspace/final_summary.json" ]; then
+            bash ./gha-script/v2-script/upload_to_cos.sh "$GITHUB_WORKSPACE/v2-scan-workspace/final_summary.json"
+          fi
 
   # ---------------------------------------------------------------------------
-  # cleanup_artifacts: Always runs after all wheel-build jobs (including when
-  # all are skipped) to delete the shared artifacts from GHA storage.
+  # cleanup_artifacts: Always runs at the end to delete shared GHA artifacts.
   # ---------------------------------------------------------------------------
   cleanup_artifacts:
     needs:
+      - build_info
+      - prepare_shared_artifacts
       - wheel_build_ubi9_py311
       - wheel_build_ubi9_py312
       - wheel_build_ubi9_py313
@@ -1737,6 +1734,7 @@ jobs:
       - build_package_ubi9
       - build_package_ubi10
       - image_scanner
+      - v2_final_summary
     if: always()
     runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le-p10' }}
     steps:
@@ -1748,78 +1746,6 @@ jobs:
             powercore-config
             build-info
             docker-image
-
-  # ---------------------------------------------------------------------------
-  # v2_final_summary: Re-collects scan + license results from COS, generates
-  # the final markdown/JSON summary, uploads it to COS.
-  # ---------------------------------------------------------------------------
-  v2_final_summary:
-    needs: [v2_license_extraction]
-    if: ${{ always() && (needs.v2_license_extraction.result == 'success' || needs.v2_license_extraction.result == 'failure') }}
-    runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le-p10' }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Download build-status artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: build-status
-
-      - name: Collect scan results from COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          PACKAGE_NAME: ${{ fromJson(inputs.package_json).package_name }}
-          PACKAGE_VERSION: ${{ fromJson(inputs.package_json).package_version }}
-          TECHNOLOGY: ${{ fromJson(inputs.package_json).technology }}
-        run: |
-          chmod +x ./gha-script/v2-script/collect_scan_results.sh
-          bash ./gha-script/v2-script/collect_scan_results.sh \
-            "$PACKAGE_NAME" \
-            "$PACKAGE_VERSION" \
-            "$GITHUB_WORKSPACE/v2-scan-workspace" \
-            "${{ github.run_id }}"
-
-      - name: Download and extract license results from COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-          PACKAGE_NAME: ${{ fromJson(inputs.package_json).package_name }}
-          PACKAGE_VERSION: ${{ fromJson(inputs.package_json).package_version }}
-        run: |
-          chmod +x ./gha-script/v2-script/download_from_cos.sh
-          bash ./gha-script/v2-script/download_from_cos.sh \
-            "${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results.tar.gz" --optional
-          if [ -f "${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results.tar.gz" ]; then
-            tar -xzf "${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-license-results.tar.gz"
-          fi
-
-      - name: Create and print final V2 scan summary
-        env:
-          PACKAGE_NAME: ${{ fromJson(inputs.package_json).package_name }}
-          PACKAGE_VERSION: ${{ fromJson(inputs.package_json).package_version }}
-        run: |
-          # Load per-job build statuses written by v2_license_extraction
-          set -a; source build-status.env; set +a
-          python3 ./gha-script/v2-script/create_scan_summary.py \
-            "$GITHUB_WORKSPACE/v2-scan-workspace" \
-            "$PACKAGE_NAME" \
-            "$PACKAGE_VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Archive and upload final V2 summary to COS
-        env:
-          GHA_CURRENCY_SERVICE_ID_API_KEY_V2: ${{ secrets.GHA_CURRENCY_SERVICE_ID_API_KEY_V2 }}
-          GHA_RUN_ID: ${{ github.run_id }}
-          PACKAGE_NAME: ${{ fromJson(inputs.package_json).package_name }}
-          PACKAGE_VERSION: ${{ fromJson(inputs.package_json).package_version }}
-        run: |
-          ARTIFACT_NAME="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-final-summary"
-          tar -czf "${ARTIFACT_NAME}.tar.gz" v2-scan-workspace/final_summary.json
-          chmod +x ./gha-script/v2-script/upload_to_cos.sh
-          bash ./gha-script/v2-script/upload_to_cos.sh "${ARTIFACT_NAME}.tar.gz"
-
-      - name: Delete build-status artifact
-        if: always()
-        uses: geekyeggo/delete-artifact@v5
-        with:
-          name: build-status
+            v2-license-results-*
+            image-scanner-results
+          failOnError: false
