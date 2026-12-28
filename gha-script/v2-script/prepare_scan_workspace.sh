@@ -24,60 +24,19 @@ rm -rf "$WORKSPACE_DIR"
 mkdir -p "$WORKSPACE_DIR/package-cache" "$WORKSPACE_DIR/wheels" "$WORKSPACE_DIR/image" "$WORKSPACE_DIR/metadata" "$WORKSPACE_DIR/source"
 echo "REQUEST_DIR=${REQUEST_DIR}"
 
-CSV=$(sudo find "$REQUEST_DIR" -name 'results_summary.csv' 2>/dev/null | head -1 || true)
-PACKAGES=("$PACKAGE_NAME")
-
-if [ -n "$CSV" ] && [ -f "$CSV" ]; then
-  echo "Found results_summary.csv: $CSV"
-  while IFS= read -r pkg; do
-    [ -z "$pkg" ] && continue
-    PACKAGES+=("$pkg")
-  done < <(sudo awk -F',' '
-    NR==1 {
-      for (i=1;i<=NF;i++) {
-        gsub(/\r/,"",$i); gsub(/^ +| +$/,"",$i)
-        if ($i=="Package" || $i=="package_name" || $i=="name") ni=i
-        if ($i=="Validation Status" || $i=="status") si=i
-      }
-      next
-    }
-    NF>1 {
-      gsub(/\r/,"")
-      n=(ni?$ni:""); gsub(/^ +| +$/,"",n)
-      s=(si?$si:""); gsub(/^ +| +$/,"",s)
-      if (n != "" && (s == "success" || s == "")) { print n }
-    }
-  ' "$CSV" 2>/dev/null | sort -u)
-fi
-
-echo "--- Searching for wheels of target packages (${PACKAGES[*]}) ---"
+echo "--- Searching for built wheels in ${REQUEST_DIR} ---"
 while IFS= read -r wheel; do
   [ -z "$wheel" ] && continue
   fname="$(basename "$wheel")"
-  fname_lower="$(echo "$fname" | tr '[:upper:]' '[:lower:]')"
-
-  matched=false
-  for pkg in "${PACKAGES[@]}"; do
-    pkg_norm="${pkg//-/_}"
-    pkg_lower="$(echo "$pkg" | tr '[:upper:]' '[:lower:]')"
-    pkg_norm_lower="$(echo "$pkg_norm" | tr '[:upper:]' '[:lower:]')"
-    if [[ "$fname_lower" == "${pkg_lower}-"* || "$fname_lower" == "${pkg_norm_lower}-"* || "$fname_lower" == "${pkg_lower}_"* || "$fname_lower" == "${pkg_norm_lower}_"* ]]; then
-      if [[ "$fname" != powercore_* ]]; then
-        matched=true
-        break
-      fi
-    fi
-  done
-
-  if [ "$matched" = true ]; then
+  if [[ "$fname" != powercore_* ]]; then
     echo "Staging wheel: $fname"
     sudo cp -f "$wheel" "$WORKSPACE_DIR/wheels/$fname"
     sudo cp -f "$wheel" "$WORKSPACE_DIR/package-cache/$fname"
   fi
-done < <(sudo find "$REQUEST_DIR" "$RUNTIME/requests" "$RUNTIME/output" -type f -name '*.whl' 2>/dev/null | sort -u)
+done < <(sudo find "$REQUEST_DIR" -type f -name '*.whl' 2>/dev/null)
 
 wheel_count=$(find "$WORKSPACE_DIR/wheels" -maxdepth 1 -name '*.whl' 2>/dev/null | wc -l)
-echo "Total target wheels staged: ${wheel_count}"
+echo "Total wheels staged: ${wheel_count}"
 
 PACKAGE_JSON=$(sudo find "$REQUEST_DIR" -type f -name 'package.json' -print -quit 2>/dev/null)
 if [ -n "$PACKAGE_JSON" ]; then
